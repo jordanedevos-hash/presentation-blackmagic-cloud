@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "blockout_director"
+version = "0.1.0"
+name = "Blockout Director"
+tagline = "Previs blockout: sets, mannequins, cinematic camera moves, AI video export"
+maintainer = "Blockout Director contributors"
+type = "add-on"
+
+tags = ["Camera", "Animation", "Render", "3D View"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Write reference videos, frames, prompts and camera data to disk"
+clipboard = "Copy the generated shot prompt"
