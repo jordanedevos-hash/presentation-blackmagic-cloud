@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "blockout_director"
-version = "0.1.0"
+version = "0.2.0"
 name = "Blockout Director"
-tagline = "Previs blockout: sets, mannequins, cinematic camera moves, AI video export"
+tagline = "Cinematic camera-move library and striped-pill blockouts for AI video"
 maintainer = "Blockout Director contributors"
 type = "add-on"
 
@@ -15,4 +15,5 @@ license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
 files = "Write reference videos, frames, prompts and camera data to disk"
+network = "Send a reference video and prompt to Seedance through the Tein API, only when you click Send"
 clipboard = "Copy the generated shot prompt"

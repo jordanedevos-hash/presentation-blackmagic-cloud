@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run the Blockout Director CLI. Planning commands use plain Python; `build` needs Blender,
+# found in this order: $BLENDER, `blender` on PATH, the usual macOS / Linux / Windows install paths,
+# then a Python that can `import bpy` (pip install bpy).
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CLI="$HERE/cli/bd.py"
+cmd="${1:-}"
+
+find_blender() {
+  if [[ -n "${BLENDER:-}" && -x "${BLENDER}" ]]; then echo "$BLENDER"; return; fi
+  if command -v blender >/dev/null 2>&1; then command -v blender; return; fi
+  for p in /Applications/Blender.app/Contents/MacOS/Blender \
+           "$HOME/Applications/Blender.app/Contents/MacOS/Blender" \
+           /snap/bin/blender /usr/bin/blender \
+           /c/Program\ Files/Blender\ Foundation/Blender*/blender.exe; do
+    if [[ -x "$p" ]]; then echo "$p"; return; fi
+  done
+}
+
+PY="${PYTHON:-python3}"
+if [[ "$cmd" == "build" ]]; then
+  B="$(find_blender || true)"
+  if [[ -n "$B" ]]; then
+    exec "$B" -b --factory-startup --python "$CLI" -- "$@"
+  fi
+  if "$PY" -c "import bpy" >/dev/null 2>&1; then
+    exec "$PY" "$CLI" "$@"
+  fi
+  echo "Blender not found. Install Blender 4.2+ (or set BLENDER=/path/to/blender), or: pip install bpy" >&2
+  exit 1
+fi
+exec "$PY" "$CLI" "$@"

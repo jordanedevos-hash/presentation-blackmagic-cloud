@@ -1,0 +1,30 @@
+{
+  "title": "Rooftop - the decision",
+  "aspect": "21:9",
+  "fps": 24,
+  "set": {"kit": "rooftop", "seed": 4},
+  "actors": [
+    {"id": "MAYA", "name": "Maya",
+     "path": [{"t": 0, "at": [0, 2], "yaw": 0}, {"t": 6.5, "at": [0, 10.6]}, {"t": 11, "at": [0, 10.9], "yaw": 0}]}
+  ],
+  "shots": [
+    {"start": 0, "end": 11, "subject": "MAYA", "label": "DIVE > FOLLOW > LOW ORBIT RISE",
+     "camera": {"rig": "chain", "blend": 1.4, "segments": [
+       {"from": 0, "camera": {"rig": "dive", "a": [-22, 38, -30], "b": [-1.6, 2.1, 0.2], "mm0": 18, "mm1": 32, "t0": 0, "t1": 4.2}},
+       {"from": 4.0, "camera": {"rig": "follow", "frame": {"size": "MS", "mm": 32, "deg": 200, "rise": 0.15}}},
+       {"from": 7.0, "camera": {"rig": "orbit", "frame": {"size": "MWS", "mm": 21, "rise": -1.0}, "a0": 200, "a1": 30, "t0": 7.0, "t1": 11, "rise1": 2.5, "hold": 0.2}}
+     ]}}
+  ],
+  "prompt": {
+    "place_short": "a rooftop high above a city at dusk",
+    "characters": {
+      "MAYA": {"description": "a woman in her late twenties with short black hair",
+               "wardrobe": "a worn olive field jacket over a dark hoodie, black cargo trousers and scuffed boots"}
+    },
+    "set_real": "a flat concrete rooftop with a low parapet, a rusted roof-access hut and the surrounding towers of a dense city",
+    "place": "A rooftop forty storeys above a sprawling city at dusk: cracked tar-paper and concrete underfoot, rusted vents, a low concrete parapet at the edge, towers of glass and stained concrete all around with the first lit windows, a hazy orange and violet sky.",
+    "performance": "Maya walks with purpose toward the edge because she has decided to leave, then slows; at the parapet she stops, breathes out and looks across the gap to the next roof, her jaw set.",
+    "sound": "Wind gusting across the roof and the distant hum of the city",
+    "mood": "tense and resolved"
+  }
+}

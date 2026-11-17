@@ -16,8 +16,10 @@ os.makedirs(os.path.join(HERE, "dist"), exist_ok=True)
 out = os.path.join(HERE, "dist", f"blockout_director-{version}.zip")
 
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
-    for name in sorted(os.listdir(PKG)):
-        path = os.path.join(PKG, name)
-        if os.path.isfile(path) and (name.endswith(".py") or name.endswith(".toml")):
-            zf.write(path, name)  # manifest at the zip root, as Blender expects
+    for folder, dirs, files in os.walk(PKG):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        for name in sorted(files):
+            if name.endswith(".py") or name.endswith(".toml"):
+                path = os.path.join(folder, name)
+                zf.write(path, os.path.relpath(path, PKG))  # manifest at the zip root, as Blender expects
 print(out)

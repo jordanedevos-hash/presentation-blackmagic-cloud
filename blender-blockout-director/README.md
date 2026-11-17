@@ -1,53 +1,105 @@
-# Blockout Director — add-on Blender
+# Blockout Director — des mouvements de caméra de cinéma pour la vidéo IA
 
-Un outil de **prévisualisation (previs) pour la vidéo IA** : on monte une scène grey-box dans Blender en quelques clics, on choisit un mouvement de caméra spectaculaire, et on exporte un paquet de référence pour Seedance ou un autre générateur vidéo. Le paquet contient la vidéo de référence, les images de début et de fin, le prompt et les données caméra.
+Dans Blender ou depuis **Claude Code** : on choisit (ou on invente) un mouvement de caméra, l'outil construit
+la scène en volumes gris avec des **capsules rayées** à la place des personnages, rend la **vidéo de référence
+de mouvement**, écrit le **prompt Seedance 2.5** et peut l'envoyer à Seedance via **Tein**.
 
-![Aperçu des 16 mouvements (début / milieu / fin)](docs/apercu_mouvements.jpg)
+![12 des 108 modèles de plans](docs/apercu_modeles.jpg)
 
-## Installation
+C'est une réécriture pour Blender du système de Sirio Berati (TEIN) :
+[ai-filmmaking-camera-control-seedance-2-5](https://github.com/sirioberati/ai-filmmaking-camera-control-seedance-2-5),
+sous licence MIT (voir [NOTICE.md](NOTICE.md)). Son moteur three.js, ses modèles de plans, ses règles de mise en
+scène et ses phrases de prompt ont été transposés en Python / Blender.
 
-1. Construire le paquet : `python build.py`. Cela crée `dist/blockout_director-0.1.0.zip`.
-2. Dans Blender (4.2 ou plus récent ; testé sur 5.2.4 LTS) : glisser-déposer le zip dans la fenêtre, **ou** *Édition › Préférences › Get Extensions › ▾ › Install from Disk…*.
-3. Dans la vue 3D, ouvrir la barre latérale (touche **N**) et aller dans l'onglet **Blockout**.
+## Ce qu'il y a dedans
 
-## Utilisation
+- **108 modèles de plans**, chacun avec « ce que ça raconte » et ses chiffres :
+  - 48 mouvements caméra : orbite, dolly zoom, grue, steadicam, FPV, whip pan, tonneau, piqué de drone…
+  - 34 angles et valeurs de plan : du très large au très gros plan, plongée, contre-plongée, fisheye, téléobjectif…
+  - 8 plans d'action : bullet time, snorricam, crash zoom, sprint en dolly zoom, chute…
+  - 15 plans sur objets et véhicules : orbite héroïque, flyby, rotation produit, spirale zénithale…
+  - 3 plans-séquences : grue, suivi puis whip ; piqué de drone dans une poursuite ; orbite, avancée puis bascule de point.
+- **Un moteur de caméra** : le cadrage est calculé à partir de la valeur de plan et de la focale. Il y a
+  20 mouvements de base enchaînables en un seul plan, plus l'effet caméra épaule, le débullé et le ralenti
+  (temps figé).
+- **Des plans sur mesure** décrits en JSON ([docs/SPEC.md](docs/SPEC.md)). Exemple :
+  [examples/rooftop_decision.json](examples/rooftop_decision.json), qui enchaîne un piqué de drone sur un toit,
+  un suivi de dos puis une orbite basse qui remonte.
+- **12 décors en volumes gris** : labo caméra, avenue, route, studio, ville, couloir, forêt de piliers, escalier,
+  arène, toit, canyon, sol nu.
+- **Un prompt Seedance en 6 blocs** avec les phrases testées par l'auteur original, plus un **contrôle qualité**
+  qui repère les mots qui font des statues, les trépieds dessinés, la musique parasite et les mots filtrés.
+- **L'envoi à Seedance 2.5 via Tein** : en brouillon d'abord, le coût est affiché avant, et rien ne part sans
+  confirmation.
 
-| Panneau | Ce qu'on y fait |
-|---|---|
-| **1 · Scène** | Format (16:9, 9:16, 1:1, 21:9, 4:3), durée, images/s et type de rendu. *Préparer la scène* crée le sol et règle le rendu Workbench. |
-| **2 · Décor & acteurs** | 7 décors générés autour du curseur 3D : ville de gratte-ciel, couloir monumental, forêt de piliers, escalier monumental, arène, toit d'immeuble, canyon. Il y a aussi des mannequins (le petit « nez » indique la face avant), des accessoires (voiture, caisse, mur, colonne, plateforme) et *Animer le déplacement*, qui fait marcher le sujet. |
-| **3 · Mouvements caméra** | Sélectionner le sujet, puis cliquer sur un mouvement. Une caméra animée est créée. **Réglages fins** : le panneau « Ajuster la dernière opération » en bas à gauche (ou **F9**). Il permet de régler la distance, la hauteur, la focale, l'amplitude, l'angle de départ, l'intensité, la courbe de vitesse et l'effet caméra épaule. |
-| **4 · Plans** | La liste des plans. Pour chaque plan : l'activer, regarder à travers (œil), le modifier (engrenage) ou le supprimer. *Afficher les trajectoires* dessine le chemin des caméras. |
-| **5 · Export vers l'IA vidéo** | Description et style du plan, puis export du plan actif ou de tous les plans. |
+## Pourquoi des capsules et pas des mannequins
 
-### Les 16 mouvements
+D'après les tests de l'auteur original, un mannequin humain rend la caméra juste mais les corps raides :
+Seedance recopie sa raideur. Une capsule rayée, avec un point blanc là où la personne regarde, donne seulement
+la place, la taille, l'orientation et le rythme. Le jeu d'acteur vient du texte.
 
-Orbite · Spirale montante · Bullet time · Travelling avant · Travelling arrière · **Dolly zoom (Vertigo)** · Grue montante · Grue descendante · **Révélation drone** · **Plongée FPV** (avec inclinaison dans les virages) · Zénithale rotative · **Contre-plongée héroïque** · Dutch angle · Travelling latéral (suit un sujet animé) · Whip pan · Fly-through.
+## Utilisation avec Claude Code
 
-Les plans d'un même projet couvrent tous la même action : ce sont des angles différents sur la même scène. Si le sujet est animé, les caméras suivent sa trajectoire.
+1. Installer le skill une fois : `scripts/install_skill.sh`. Il le copie dans `~/.claude/skills/plan-cinema`.
+2. Dans n'importe quel projet, demander par exemple : « fais-moi un plan de 10 s où elle avance vers le bord du
+   toit, caméra qui tombe du ciel puis tourne autour d'elle en contre-plongée ».
+3. Claude choisit ou compose le mouvement et écrit le spec, puis lance `scripts/bd build`. Il regarde la planche
+   de contrôle, corrige, et te montre la planche, la vidéo et le prompt. Il n'envoie à Seedance que si tu le
+   demandes.
 
-### Ce que produit l'export (un dossier par plan)
+Commandes utiles (`scripts/bd` trouve Blender tout seul ; sinon `BLENDER=/chemin/vers/blender`) :
 
-- `SHxxx_reference.mp4` : la vidéo grey-box (H.264), à donner comme référence de mouvement.
-- `SHxxx_first_frame.png` / `SHxxx_last_frame.png` : les images de début et de fin, pour les modèles qui acceptent une image de départ ou de fin.
-- `SHxxx_prompt.txt` : un prompt en anglais. Il est construit à partir de ta description, du mouvement, de la focale, de la durée, du format et du style.
-- `SHxxx_camera.json` : position, rotation, focale et champ de vision pour chaque image. Il sert à réutiliser la caméra dans un autre outil.
+```bash
+scripts/bd templates                 # la bibliothèque
+scripts/bd show CAM42                # un modèle en détail
+scripts/bd prompt examples/rooftop_decision.json
+scripts/bd build CAM06-Orbit --out shots/orbite
+scripts/bd tein-send shots/orbite    # affiche ce qui serait facturé ; ajouter --yes pour envoyer
+```
 
-Les rendus utilisent Workbench : ils sont rapides et ne demandent pas de GPU puissant.
+## Utilisation dans Blender
 
-## Limites connues (v0.1)
+1. Construire le paquet avec `python build.py`, ce qui crée `dist/blockout_director-0.2.0.zip`. Le glisser dans
+   Blender, ou passer par *Préférences › Get Extensions › Install from Disk*. Il faut Blender 4.2 ou plus récent ;
+   il a été testé sur Blender 5.2.4 LTS.
+2. Dans la vue 3D, ouvrir le panneau latéral (**N**) puis l'onglet **Blockout** :
+   - **1 · Modèles de plans** : choisir une famille et un modèle, le format, éventuellement un autre décor,
+     puis cliquer sur **Créer ce plan**. **Ouvrir un projet JSON** charge un spec écrit par Claude Code.
+   - **2 · Plans** : passer d'un plan à l'autre (une caméra par plan, coupes par marqueurs).
+   - **3 · Prompt Seedance** : personnages, tenues, lieu, jeu, son, en anglais. Le prompt est copié et contrôlé.
+   - **4 · Export & Seedance** : **Exporter la référence** produit `reference.mp4`, les images de début et de fin,
+     `prompt.txt` et `camera.json`. **Envoyer à Seedance** fait un brouillon payant après confirmation, et
+     **Vérifier / télécharger** récupère le résultat.
 
-- **Aucun appel direct à Seedance ni à une API** : l'add-on prépare les fichiers, et l'envoi se fait sur la plateforme (Tein, BytePlus, etc.). Les entrées acceptées (vidéo de référence, image de début ou de fin) dépendent du modèle et de la plateforme. Je ne les ai pas vérifiées.
-- Les mouvements sont « cuits » en une image clé par image. Pour les modifier, on régénère avec le bouton engrenage au lieu de déplacer les clés à la main.
-- Dans un décor dense (ville, canyon), certaines trajectoires peuvent traverser un bâtiment, par exemple le début de la plongée FPV. Il faut alors ajuster la distance, l'angle de départ ou l'intensité.
-- Les mannequins sont rigides : ils ne sont pas articulés.
+La clé Tein se met dans la variable d'environnement `TEIN_API_KEY` (créée sur tein.ai › Dashboard › API keys).
+Elle n'est jamais écrite dans un fichier.
+
+## Limites connues
+
+- **Le client Tein n'a pas encore été testé contre la vraie API.** Il est écrit d'après la documentation recopiée
+  dans le dépôt de Sirio Berati (7 nov. 2026), et l'API n'était pas joignable depuis l'environnement de
+  développement. Il faut faire un premier essai avec un brouillon de 4 s.
+- **Les 8 plans d'action sont simplifiés.** Les originaux s'appuient sur des animations capturées (coups, roulades,
+  chutes) et sur de vraies trajectoires de films. Ici, les capsules se déplacent, s'accroupissent et tombent, et
+  le texte porte l'action.
+- **Plusieurs modèles de l'original ne sont pas repris** : ceux qui demandent des décors très spécifiques ou des
+  données de films (un intérieur d'appartement, une galerie, une partie des scènes et des histoires). Les
+  trajectoires « réelles » de films sont remplacées par des mouvements équivalents.
+- **Le fisheye n'est pas rendu dans la vidéo de référence** : Workbench ne sait pas le faire. Le prompt le décrit
+  quand même.
+- **Les plans fixes de la famille ANG** sont des études d'angle. D'après l'auteur original, des brouillons fixes
+  sont revenus plus raides ; pour un rendu final, préférer un plan qui bouge.
 
 ## Développement
 
-- Tests sans interface : `pip install bpy` (le module Blender, ici 5.2.4), puis :
-  - `python tests/run_tests.py` : décors, mannequin, les 16 mouvements, cadrage du sujet, prompt et JSON.
-  - `python tests/run_tests.py --render --out /tmp/bd` : en plus, le rendu MP4, les PNG et une vignette par mouvement. Sur Linux sans écran, il faut Mesa EGL et `EGL_PLATFORM=surfaceless`.
-  - `python tests/check_ui.py` : vérifie le code des panneaux contre l'API `UILayout` réelle de Blender.
-- Pour ajouter un mouvement : écrire une fonction `f(t, ctx) -> Pose` dans `blockout_director/moves.py` et l'ajouter à `MOVES`.
+```bash
+python tests/test_engine.py                                    # moteur + prompts, sans Blender
+pip install bpy                                                # module Blender (5.2.x pour Python 3.13)
+python tests/run_tests.py --render                             # construction, opérateurs, export
+python tests/check_ui.py                                       # panneaux contre l'API UILayout
+python build.py                                                # le .zip installable
+```
 
-Licence : GPL-3.0-or-later. C'est la licence habituelle des add-ons Blender, puisqu'ils utilisent l'API GPL de Blender.
+Sous Linux sans écran, le rendu demande Mesa EGL (`libegl1 libegl-mesa0`) et `EGL_PLATFORM=surfaceless`.
+
+Licence : GPL-3.0-or-later pour l'add-on. Le travail repris de Sirio Berati reste sous MIT, voir [NOTICE.md](NOTICE.md).

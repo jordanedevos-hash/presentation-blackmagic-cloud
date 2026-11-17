@@ -57,31 +57,25 @@ class FakeLayout:
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bd.register()
 ctx = bpy.context
-bpy.ops.bd.setup_stage()
-bpy.ops.bd.add_mannequin()
-bpy.ops.bd.camera_move("EXEC_DEFAULT", move="ORBIT", target_name=ctx.active_object.name)
+ctx.scene.bd_settings.family = "CAM"
+ctx.scene.bd_settings.template = "CAM06-Orbit"
+bpy.ops.bd.build_template()
+ctx.scene["bd_prompt_issues"] = '["example issue"]'
+ctx.scene.bd_settings.job_id = "gen_test"
 
 
 class Ctx:
     scene = ctx.scene
 
 
-for cls in bd.ui.CLASSES:
+from blockout_director import addon  # noqa: E402
+
+for cls in [c for c in addon.CLASSES if issubclass(c, bpy.types.Panel)]:
     try:
         cls.draw(type("P", (), {"layout": FakeLayout()})(), Ctx)
         print("  drawn", cls.__name__)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"{cls.__name__}: {exc!r}")
-
-# operator dialog / redo panel
-op_rna = {p.identifier for p in bpy.ops.bd.camera_move.get_rna_type().properties}
-op_props = type("O", (), {"layout": FakeLayout(), "_props": op_rna,
-                          **{k: None for k in bd.camera.BD_OT_camera_move.__annotations__}})()
-try:
-    bd.camera.BD_OT_camera_move.draw(op_props, Ctx)
-    print("  drawn BD_OT_camera_move")
-except Exception as exc:  # noqa: BLE001
-    errors.append(f"camera_move.draw: {exc!r}")
 
 if errors:
     print("\n".join("  FAIL " + e for e in errors))
